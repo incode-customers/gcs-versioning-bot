@@ -84,7 +84,7 @@ runs:
 
     - name: Setup jfrog
       if: inputs.jfrog-token != ''
-      uses: jfrog/setup-jfrog-cli@v4
+      uses: jfrog/setup-jfrog-cli@v5
       env:
         JF_ENV_1: ${{ inputs.jfrog-token }}
 
@@ -93,6 +93,7 @@ runs:
       run: |
         echo [DEBUG] Show jfrog setup
         jfrog c show
+        echo "server-id-resolve=$(jf c s | grep Server\ ID | cut -d ":" -f 2 | tr -d " \t" | head -n 1)" | tee -a $GITHUB_ENV
       shell: bash
 
     - name: Get PR info
@@ -251,6 +252,8 @@ runs:
       shell: bash
 
     - name: Get the latest version
+      env:
+        JFROG_CLI_EXTRACTORS_REMOTE: ${{ env.server-id-resolve }}/maven-release
       run: |
         echo [DEBUG] ${{ github.action_path }}/scripts/get_latest_version.sh "\"${{ inputs.artifactory-base-url }}\"" \
           "\"${{ steps.yaml-config.outputs.artifact_packager_artifactory-repo }}\"" \
